@@ -82,7 +82,7 @@
     };
 
     function parseDateToLocalMidnight(rawDate) {
-      if (!rawDate) return null;
+      if (!rawDate || String(rawDate).trim().toLowerCase() === 'nan') return null;
       const clean = String(rawDate).replace(/\//g, ' ').replace(/\s+/g, ' ').trim();
       const parts = clean.toLowerCase().split(' ');
       if (parts.length < 3) return null;
@@ -121,12 +121,13 @@
       const filteredSorted = data.History
         .filter(item => Number(item.type) === targetType)
         .map(item => {
-          const parsedDate = parseDateToLocalMidnight(item.date);
+          const parsedDate = parseDateToLocalMidnight(item.returnDate);
           const diffDays = getDaysDifference(parsedDate);
           return {
             ...item,
             timestamp: parsedDate ? parsedDate.getTime() : 0,
-            diffDays
+            diffDays,
+            hasValidReturnDate: parsedDate !== null
           };
         })
         .sort((a, b) => a.timestamp - b.timestamp);
@@ -149,10 +150,15 @@
 
         const daysEl = document.createElement('span');
         daysEl.className = 'item-days';
-        if (item.diffDays < 0) {
-          daysEl.classList.add('overdue');
+
+        if (!item.hasValidReturnDate) {
+          daysEl.textContent = 'No due date';
+        } else {
+          if (item.diffDays < 0) {
+            daysEl.classList.add('overdue');
+          }
+          daysEl.textContent = `In ${item.diffDays} days`;
         }
-        daysEl.textContent = `In ${item.diffDays} days`;
 
         row.appendChild(titleEl);
         row.appendChild(daysEl);
@@ -169,10 +175,10 @@
       Currency: "Rp. ",
       mode: 0,
       History: [
-        { title: "Thing", price: -100, date: "14 december 2026", type: 1 },
-        { title: "Thing", price: -200, date: "20 december 2026", type: 1 },
-        { title: "Thing", price: -62, date: "4 december 2026", type: 1 },
-        { title: "Thing", price: -213, date: "1 december 2026", type: 2 }
+        { title: "Thing", price: -100, date: "9 december 2026", type: 1, returnDate: "14 december 2026" },
+        { title: "Thing", price: -200, date: "9 december 2026", type: 1, returnDate: "20 december 2026" },
+        { title: "Thing", price: -62, date: "9 december 2026", type: 1, returnDate: "4 december 2026" },
+        { title: "Thing", price: -213, date: "9 december 2026", type: 2, returnDate: "1 december 2026" }
       ]
     });
   </script>
